@@ -1,0 +1,97 @@
+<div align="center">
+  <img src="assets/icon.png" alt="" width="88" height="88" />
+  <h1>Realistic Winter & Snow Overhaul Snow Fix</h1>
+  <p>Euro Truck Simulator 2 haritasının kendisini karla kaplar ve yeşil kalan yüzeyleri düzeltir.</p>
+  <p>
+    <a href="https://github.com/Nitoeus/Realistic-Winter-Snow-Overhaul-Snow-Fix/releases/latest"><strong>İndir</strong></a> ·
+    <a href="CHANGELOG.md">Sürüm geçmişi</a> ·
+    <a href="LICENSE">GPL-3.0</a>
+  </p>
+  <p><a href="README.md">English</a> · <strong>Türkçe</strong></p>
+  <img src="docs/images/tr.png" alt="Snow Fix" width="480" />
+</div>
+
+> [!IMPORTANT]
+> Bu bir eklentidir. Ana mod olan **Realistic Winter & Snow Overhaul** ve oyunun **1.62** sürümü gerekir. ProMods gibi harita modlarıyla birlikte kullanmayın.
+
+## Özellikler
+
+- **Kar haritanın kendisinde**, yalnızca yollarda değil.
+- **Yeşil kalan yüzeyleri düzeltir:** yosunlu kayalar, otlu yamaçlar gibi.
+- **Kendi oyun dosyalarınızdan oluşturulur:** indirdiğiniz dosyada oyun haritası yoktur.
+- **Yalnızca sahip olduğunuz harita DLC'leri** kaplanır.
+- **Türkçe ve İngilizce.**
+
+## İndirme
+
+[Son sürüm](https://github.com/Nitoeus/Realistic-Winter-Snow-Overhaul-Snow-Fix/releases/latest) sayfasından `Realistic-Winter-Snow-Overhaul-Snow-Fix-*.exe` dosyasını indirin. Gerekenler:
+
+- Windows 10 veya 11 (64 bit)
+- Euro Truck Simulator 2, sürüm 1.62
+- Ana mod: Realistic Winter & Snow Overhaul
+- Yaklaşık 1,2 GB boş disk alanı
+
+Dosya imzalı değildir, bu yüzden Windows SmartScreen uyarı gösterebilir. İndirdiğiniz dosyayı aynı sürümdeki `SHA256SUMS.txt` ile karşılaştırabilirsiniz:
+
+```powershell
+Get-FileHash .\Realistic-Winter-Snow-Overhaul-Snow-Fix-*.exe
+```
+
+## Kullanım
+
+1. Programı açın, oyun klasörünü kontrol edin ve **Kur** düğmesine basın.
+2. Oyunu başlatıp Mod Yöneticisi'ni açın.
+3. Snow Fix'i etkinleştirin ve Realistic Winter & Snow Overhaul'un **üstüne** yerleştirin.
+
+Yeni bir harita DLC'si alırsanız programı tekrar çalıştırın.
+
+**Kaldırmak için** `Belgeler\Euro Truck Simulator 2\mod` klasöründeki `Realistic Winter & Snow Overhaul Snow Fix.scs` dosyasını silin.
+
+## Güncelleme
+
+Snow Fix açılışta GitHub'da yeni sürüm olup olmadığına bakar ve yalnızca haber verir. Hiçbir şey indirmez; **İndirme sayfasını aç** düğmesi sizi sürüm sayfasına götürür.
+
+<p align="center"><img src="docs/images/update-tr.png" alt="Güncelleme haberi" width="480" /></p>
+
+## Güvenlik ve gizlilik
+
+- Oyun dosyalarınız yalnızca okunur, değiştirilmez. Program mod klasörüne tek bir mod dosyası yazar.
+- Yönetici izni, hesap ve izleme yoktur. İnternete yalnızca GitHub'da güncelleme aramak için bağlanır.
+- Dil seçiminiz `%APPDATA%\Realistic Winter & Snow Overhaul Snow Fix` klasöründedir.
+
+## Derleme
+
+MSVC derleme araçlarıyla [Rust](https://rustup.rs) gerekir.
+
+```powershell
+cargo test
+powershell -ExecutionPolicy Bypass -File scripts/release.ps1
+```
+
+Program `releases/` klasörüne yazılır.
+
+**Oyun güncellenince** değişiklik listesini yeniden oluşturun, `package/manifest.sii` ve `package/description.txt` içindeki sürümü de değiştirin:
+
+```powershell
+cargo run --release --bin build_payload -- "<oyun klasörü>" "<Snow Fix klasörü>"
+```
+
+`<Snow Fix klasörü>` modun paketten çıkarılmış, bitmiş hâlidir. Araç onu özgün oyun dosyalarıyla karşılaştırır ve yalnızca farklı baytları saklar. Mod paketini pencere açmadan oluşturmak için:
+
+```powershell
+cargo run --release --example build_package -- "<oyun klasörü>" "<çıktı klasörü>"
+```
+
+| Klasör | Görev |
+| --- | --- |
+| `src/services` | Oyunu bulma, modu oluşturma, güncelleme |
+| `src/ui` | Pencere |
+| `src/bin` | Değişiklik listesini hazırlayan araç |
+| `payload` | Programa gömülü değişiklik listesi ve dokular |
+| `package` | Modun adı, açıklaması ve simgesi |
+
+## Lisans
+
+Programın kodu [GNU GPL v3.0](LICENSE) altındadır — © 2026 Nitoeus.
+
+Lisans `payload` içindeki dokuları ve değişiklik listesini, görselleri ve oyundan gelen hiçbir şeyi kapsamaz. Euro Truck Simulator 2 ve içeriği SCS Software'e aittir. Bu resmi olmayan bir hayran projesidir, SCS Software ile bağlantısı yoktur.

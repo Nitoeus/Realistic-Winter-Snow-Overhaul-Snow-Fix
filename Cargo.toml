@@ -1,0 +1,41 @@
+[package]
+name = "snow-fix-installer"
+version = "1.0.0"
+edition = "2024"
+description = "Builds the Snow Fix add-on for Euro Truck Simulator 2 from the player's own game files"
+default-run = "snow-fix-installer"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Nitoeus/Realistic-Winter-Snow-Overhaul-Snow-Fix"
+publish = false
+
+[dependencies]
+crc32fast = "1.5.6"
+dirs = "7.0.0"
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "default_fonts", "glow"] }
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
+rayon = "1.12.0"
+rfd = "0.18.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sys-locale = "0.3.2"
+thiserror = "2.0.21"
+windows-sys = { version = "0.101.0", features = [
+    "Win32_Graphics_Dwm",
+    "Win32_Networking_WinHttp",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+winreg = "0.56.0"
+
+[profile.release]
+strip = true
+incremental = true
+
+# Archive decoding is far too slow without optimizations.
+[profile.dev.package."*"]
+opt-level = 2
+
+[build-dependencies]
+winresource = "0.1.34"

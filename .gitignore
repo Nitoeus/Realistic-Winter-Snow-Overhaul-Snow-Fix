@@ -1,0 +1,9 @@
+/target
+/releases
+*.log
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.claude/
