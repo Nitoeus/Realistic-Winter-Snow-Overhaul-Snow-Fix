@@ -12,7 +12,7 @@
 </div>
 
 > [!IMPORTANT]
-> This is an add-on. It needs the main mod, **Realistic Winter & Snow Overhaul**, and game version **1.62**. Do not use it together with map mods such as ProMods.
+> This is an add-on and does not work on its own. It works together with the main mod, **[Realistic Winter & Snow Overhaul](https://steamcommunity.com/sharedfiles/filedetails/?id=3857603791)**; install that first. It needs game version **1.62**. Do not use it together with map mods such as ProMods.
 
 ## Features
 
@@ -28,7 +28,7 @@ Get `Realistic-Winter-Snow-Overhaul-Snow-Fix-*.exe` from the [latest release](ht
 
 - Windows 10 or 11 (64-bit)
 - Euro Truck Simulator 2, version 1.62
-- The main mod, Realistic Winter & Snow Overhaul
+- The main mod, [Realistic Winter & Snow Overhaul](https://steamcommunity.com/sharedfiles/filedetails/?id=3857603791) (Steam Workshop)
 - About 1.2 GB of free disk space
 
 The file is not signed, so Windows SmartScreen may warn you. To check a download, compare it with `SHA256SUMS.txt` from the same release:

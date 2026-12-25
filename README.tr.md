@@ -12,7 +12,7 @@
 </div>
 
 > [!IMPORTANT]
-> Bu bir eklentidir. Ana mod olan **Realistic Winter & Snow Overhaul** ve oyunun **1.62** sürümü gerekir. ProMods gibi harita modlarıyla birlikte kullanmayın.
+> Bu bir eklentidir, tek başına çalışmaz. Ana mod olan **[Realistic Winter & Snow Overhaul](https://steamcommunity.com/sharedfiles/filedetails/?id=3857603791)** ile birlikte çalışır; önce onu kurun. Oyunun **1.62** sürümü gerekir. ProMods gibi harita modlarıyla birlikte kullanmayın.
 
 ## Özellikler
 
@@ -28,7 +28,7 @@
 
 - Windows 10 veya 11 (64 bit)
 - Euro Truck Simulator 2, sürüm 1.62
-- Ana mod: Realistic Winter & Snow Overhaul
+- Ana mod: [Realistic Winter & Snow Overhaul](https://steamcommunity.com/sharedfiles/filedetails/?id=3857603791) (Steam Workshop)
 - Yaklaşık 1,2 GB boş disk alanı
 
 Dosya imzalı değildir, bu yüzden Windows SmartScreen uyarı gösterebilir. İndirdiğiniz dosyayı aynı sürümdeki `SHA256SUMS.txt` ile karşılaştırabilirsiniz:
