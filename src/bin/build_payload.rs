@@ -1,7 +1,7 @@
-//! Developer tool: compares the hand-made Snow Fix folder with the original
+//! Developer tool: compares the hand-made Snow Fix folders with the original
 //! game archives and writes the payload that gets embedded into the installer.
 //!
-//! Usage: build_payload <game folder> <Snow Fix folder>
+//! Usage: build_payload <ETS2 folder> <ETS2 Snow Fix> <ATS folder> <ATS Snow Fix>
 
 use std::collections::{HashMap, HashSet};
 use std::error::Error;
@@ -10,6 +10,8 @@ use std::path::{Path, PathBuf};
 
 use flate2::Compression;
 use rayon::prelude::*;
+use serde::Serialize;
+use snow_fix_installer::game::Game;
 use snow_fix_installer::hashfs::{Archive, Entry};
 use snow_fix_installer::package::PackedFile;
 use snow_fix_installer::patch::{FilePatch, PatchPart, PatchSet, diff};
@@ -29,33 +31,102 @@ struct Source {
     by_size: HashMap<u32, Vec<Entry>>,
 }
 
+/// Finished mod files of one game, split by how they are stored.
+struct SnowFix {
+    game: Game,
+    game_folder: PathBuf,
+    folder: PathBuf,
+    map_files: Vec<String>,
+    asset_files: Vec<String>,
+}
+
 fn main() -> Result<()> {
     let arguments: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
-    let [game, snow_fix] = arguments.as_slice() else {
-        return Err("usage: build_payload <game folder> <Snow Fix folder>".into());
-    };
-    let project = Path::new(env!("CARGO_MANIFEST_DIR"));
-
-    let version = game_version::read(game)?;
-    let files = list_files(snow_fix, snow_fix)?;
-    let (map_files, asset_files): (Vec<_>, Vec<_>) = files
+    let (pairs, rest) = arguments.as_chunks::<2>();
+    if pairs.len() != Game::ALL.len() || !rest.is_empty() {
+        return Err(
+            "usage: build_payload <ETS2 folder> <ETS2 Snow Fix> <ATS folder> <ATS Snow Fix>".into(),
+        );
+    }
+    let mods: Vec<SnowFix> = Game::ALL
         .into_iter()
-        .filter(|path| !METADATA_FILES.contains(&path.as_str()))
-        .partition(|path| path.starts_with(MAP_FOLDER));
+        .zip(pairs)
+        .map(|(game, [game_folder, folder])| SnowFix::open(game, game_folder, folder))
+        .collect::<Result<_>>()?;
 
-    let patches = build_patches(game, snow_fix, &map_files, version.major_minor())?;
-    let assets = build_assets(&project.join("package"), snow_fix, &asset_files)?;
-
+    let project = Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = project.join("payload");
-    fs::create_dir_all(&output)?;
-    for (name, data) in [
-        ("patches.bin", encode(&patches)?),
-        ("assets.bin", encode(&assets)?),
-    ] {
-        println!("{name}: {} KB", data.len() / 1024);
-        fs::write(output.join(name), data)?;
+    let shared = shared_files(&mods)?;
+    write(&output.join("shared.bin"), &pack(&mods[0].folder, &shared)?)?;
+
+    for snow_fix in &mods {
+        println!("{}", snow_fix.game.name());
+        let version = game_version::read(snow_fix.game, &snow_fix.game_folder)?;
+        let patches = build_patches(
+            &snow_fix.game_folder,
+            &snow_fix.folder,
+            &snow_fix.map_files,
+            version.major_minor(),
+        )?;
+        let own: Vec<String> = snow_fix
+            .asset_files
+            .iter()
+            .filter(|path| !shared.contains(path))
+            .cloned()
+            .collect();
+        let mut assets = metadata(&project.join("package").join(snow_fix.game.id()))?;
+        assets.extend(pack(&snow_fix.folder, &own)?);
+
+        let folder = output.join(snow_fix.game.id());
+        write(&folder.join("patches.bin"), &patches)?;
+        write(&folder.join("assets.bin"), &assets)?;
     }
     Ok(())
+}
+
+impl SnowFix {
+    fn open(game: Game, game_folder: &Path, folder: &Path) -> Result<Self> {
+        if !game.is_in(game_folder) {
+            return Err(format!("{} is not in {}", game.name(), game_folder.display()).into());
+        }
+        let (map_files, asset_files) = list_files(folder, folder)?
+            .into_iter()
+            .filter(|path| !METADATA_FILES.contains(&path.as_str()))
+            .partition(|path| path.starts_with(MAP_FOLDER));
+        Ok(Self {
+            game,
+            game_folder: game_folder.to_owned(),
+            folder: folder.to_owned(),
+            map_files,
+            asset_files,
+        })
+    }
+}
+
+/// Assets that are the same in every game.
+fn shared_files(mods: &[SnowFix]) -> Result<Vec<String>> {
+    let (first, others) = mods.split_first().ok_or("no games")?;
+    let mut shared = Vec::new();
+    'files: for path in &first.asset_files {
+        for other in others {
+            if !other.asset_files.contains(path)
+                || fs::read(first.folder.join(path))? != fs::read(other.folder.join(path))?
+            {
+                continue 'files;
+            }
+        }
+        shared.push(path.clone());
+    }
+    Ok(shared)
+}
+
+fn write<T: Serialize>(path: &Path, value: &T) -> Result<()> {
+    let data = encode(value)?;
+    println!("{}: {} KB", path.display(), data.len() / 1024);
+    if let Some(folder) = path.parent() {
+        fs::create_dir_all(folder)?;
+    }
+    Ok(fs::write(path, data)?)
 }
 
 fn build_patches(
@@ -176,25 +247,23 @@ fn find_patch(sources: &[Source], path: &str, patched: &[u8]) -> Result<(usize, 
     Ok((index, patch))
 }
 
-fn build_assets(metadata: &Path, snow_fix: &Path, files: &[String]) -> Result<Vec<PackedFile>> {
-    let mut assets = Vec::new();
-    for name in METADATA_FILES {
-        assets.push(PackedFile::new(
-            name.into(),
-            &fs::read(metadata.join(name))?,
-            Compression::best(),
-        )?);
-    }
-    for path in files {
-        let content = fs::read(snow_fix.join(path))?;
-        assets.push(PackedFile::new(
-            format!("base/{path}"),
-            &content,
-            Compression::best(),
-        )?);
-    }
-    println!("assets: {} files", assets.len());
-    Ok(assets)
+fn metadata(folder: &Path) -> Result<Vec<PackedFile>> {
+    let pack = |name: &str| -> Result<PackedFile> {
+        let content = fs::read(folder.join(name))?;
+        Ok(PackedFile::new(name.into(), &content, Compression::best())?)
+    };
+    METADATA_FILES.into_iter().map(pack).collect()
+}
+
+fn pack(folder: &Path, files: &[String]) -> Result<Vec<PackedFile>> {
+    files
+        .par_iter()
+        .map(|path| {
+            let content = fs::read(folder.join(path))?;
+            let path = format!("base/{path}");
+            Ok(PackedFile::new(path, &content, Compression::best())?)
+        })
+        .collect()
 }
 
 fn list_files(root: &Path, folder: &Path) -> Result<Vec<String>> {

@@ -87,7 +87,8 @@ pub fn install(
 }
 
 fn check_version(payload: &Payload, game: &Path) -> Result<(), InstallError> {
-    let version = game_version::read(game).map_err(InstallError::UnknownGameVersion)?;
+    let version =
+        game_version::read(payload.game, game).map_err(InstallError::UnknownGameVersion)?;
     let expected = &payload.patches.game_version;
     if version.major_minor() != *expected {
         return Err(InstallError::WrongGameVersion {
@@ -114,7 +115,7 @@ fn write_package(
     let total: usize = parts.iter().map(|part| part.files.len()).sum();
 
     let mut writer = PackageWriter::new(BufWriter::with_capacity(1 << 20, File::create(target)?));
-    for asset in &payload.assets {
+    for asset in payload.files() {
         writer.add(asset)?;
     }
 

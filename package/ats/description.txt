@@ -1,0 +1,14 @@
+Realistic Winter & Snow Overhaul Snow Fix
+
+Add-on for Realistic Winter & Snow Overhaul - ATS. Requires the main mod.
+
+Contents:
+- Snow-covered map sectors of every state you own
+- Fix for surfaces that stayed green (mossy rocks, grassy limestone, etc.)
+
+In Mod Manager, place this mod ABOVE Realistic Winter & Snow Overhaul - ATS.
+
+This package was built from your own game files by the Snow Fix installer.
+Run the installer again after buying a new map DLC.
+
+Compatible with game version 1.62. Do not use with other map mods.

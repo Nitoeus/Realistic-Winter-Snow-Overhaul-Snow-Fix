@@ -83,6 +83,20 @@ pub fn primary_button(ui: &mut Ui, label: &str, enabled: bool) -> Response {
         .inner
 }
 
+/// One of several options; the selected one is highlighted.
+pub fn choice_button(ui: &mut Ui, label: &str, selected: bool) -> Response {
+    let color = if selected {
+        theme::ON_ACCENT
+    } else {
+        theme::TEXT
+    };
+    let button = Button::selectable(selected, RichText::new(label).color(color))
+        .frame_when_inactive(true)
+        .wrap()
+        .min_size(vec2(ui.available_width(), theme::BUTTON_HEIGHT));
+    ui.vertical_centered(|ui| ui.add(button)).inner
+}
+
 /// A highlighted button that is only as wide as its label.
 pub fn accent_button(ui: &mut Ui, label: &str) -> Response {
     ui.add(Button::new(RichText::new(label).color(theme::ON_ACCENT)).fill(theme::ACCENT))

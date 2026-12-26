@@ -1,16 +1,14 @@
-//! Finds the game folder and the folder the game loads mods from.
+//! Finds a game's folder and the folder it loads mods from.
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
 
-use super::game_version::GAME_EXECUTABLE;
+use crate::game::Game;
 
-const GAME_FOLDER: &str = "Euro Truck Simulator 2";
-
-pub fn find_game() -> Option<PathBuf> {
+pub fn find_game(game: Game) -> Option<PathBuf> {
     steam_folders()
         .into_iter()
         .flat_map(|steam| {
@@ -19,18 +17,14 @@ pub fn find_game() -> Option<PathBuf> {
             libraries.insert(0, steam);
             libraries
         })
-        .map(|library| library.join("steamapps/common").join(GAME_FOLDER))
-        .find(|game| is_game_folder(game))
+        .map(|library| library.join("steamapps/common").join(game.name()))
+        .find(|folder| game.is_in(folder))
         // Steam mixes both slash styles; rebuilding the path makes it readable.
-        .map(|game| game.components().collect())
+        .map(|folder| folder.components().collect())
 }
 
-pub fn is_game_folder(folder: &Path) -> bool {
-    folder.join(GAME_EXECUTABLE).is_file() && folder.join("base_map.scs").is_file()
-}
-
-pub fn mod_folder() -> Option<PathBuf> {
-    Some(dirs::document_dir()?.join(GAME_FOLDER).join("mod"))
+pub fn mod_folder(game: Game) -> Option<PathBuf> {
+    Some(dirs::document_dir()?.join(game.name()).join("mod"))
 }
 
 fn steam_folders() -> Vec<PathBuf> {

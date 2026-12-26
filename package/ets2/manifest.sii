@@ -1,0 +1,17 @@
+SiiNunit
+{
+mod_package : .package_name
+{
+	package_version: "1.0.0"
+	display_name: "Realistic Winter & Snow Overhaul Snow Fix"
+	author: "Nitoeus"
+
+	compatible_versions[]: "1.62.*"
+
+	category[]: "graphics"
+	category[]: "map"
+
+	icon: "mod_icon.jpg"
+	description_file: "description.txt"
+}
+}

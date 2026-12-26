@@ -4,7 +4,7 @@ use eframe::egui::{
     self, Color32, CornerRadius, FontFamily, FontId, Stroke, TextStyle, Theme, vec2,
 };
 
-pub const WINDOW_SIZE: [f32; 2] = [560.0, 865.0];
+pub const WINDOW_SIZE: [f32; 2] = [560.0, 925.0];
 pub const WINDOW_MIN_SIZE: [f32; 2] = [340.0, 420.0];
 pub const CONTENT_WIDTH: f32 = 500.0;
 

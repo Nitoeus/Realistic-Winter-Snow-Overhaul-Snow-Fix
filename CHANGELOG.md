@@ -1,5 +1,21 @@
 # Changelog · Sürüm geçmişi
 
+## Realistic Winter & Snow Overhaul Snow Fix 1.2.0
+
+### English
+
+- **American Truck Simulator support:** choose your game at the top of the window. Snow covers the base map and every state you own. Needs game version **1.62** and the main mod Realistic Winter & Snow Overhaul - ATS
+- **Green surfaces fixed in American Truck Simulator too**, such as mossy rocks and grassy cliffs
+- Nothing changes for Euro Truck Simulator 2; you do not need to install it again
+
+### Türkçe
+
+- **American Truck Simulator desteği:** oyununuzu pencerenin üstünden seçin. Kar, ana haritayı ve sahip olduğunuz bütün eyaletleri kaplar. Oyunun **1.62** sürümü ve ana mod olan Realistic Winter & Snow Overhaul - ATS gerekir
+- **Yeşil kalan yüzeyler American Truck Simulator'da da düzeltildi:** yosunlu kayalar, otlu yamaçlar gibi
+- Euro Truck Simulator 2 için değişen bir şey yok; yeniden kurmanız gerekmez
+
+`SHA256SUMS.txt`: checksums / doğrulama değerleri
+
 ## Realistic Winter & Snow Overhaul Snow Fix 1.1.0
 
 ### English

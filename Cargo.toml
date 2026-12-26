@@ -1,8 +1,8 @@
 [package]
 name = "snow-fix-installer"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2024"
-description = "Builds the Snow Fix add-on for Euro Truck Simulator 2 from the player's own game files"
+description = "Builds the Snow Fix add-on for Euro Truck Simulator 2 and American Truck Simulator from the player's own game files"
 default-run = "snow-fix-installer"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/Nitoeus/Realistic-Winter-Snow-Overhaul-Snow-Fix"

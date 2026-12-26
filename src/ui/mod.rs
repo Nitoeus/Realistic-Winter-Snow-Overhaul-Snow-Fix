@@ -11,26 +11,21 @@ mod widgets;
 mod window_edge;
 
 use std::io;
-use std::path::PathBuf;
 use std::sync::Arc;
 
 use eframe::egui::{
-    self, Align, CentralPanel, ColorImage, Frame, Layout, Margin, Panel, RichText, ScrollArea,
-    TextureHandle, TextureOptions, Ui, vec2,
+    self, Align, CentralPanel, Frame, Layout, Margin, Panel, RichText, ScrollArea, Ui, vec2,
 };
-use eframe::icon_data::from_png_bytes;
 use snow_fix_installer::payload::Payload;
-use snow_fix_installer::services::game_locator;
-use snow_fix_installer::services::installer::{InstallError, InstallReport, PACKAGE_NAME};
+use snow_fix_installer::services::installer::{InstallError, InstallReport};
 
-use self::game::SelectedGame;
+use self::game::GameSetup;
 use self::job::Job;
 use self::removal::Removal;
 use self::update::UpdateNotice;
 use crate::i18n::{Language, Texts};
 use crate::settings::Settings;
 
-const BANNER: &[u8] = include_bytes!("../../assets/banner.png");
 /// Windows error for a file that another program keeps open.
 const SHARING_VIOLATION: i32 = 32;
 
@@ -43,43 +38,46 @@ enum Screen {
 }
 
 pub struct InstallerApp {
-    payload: Arc<Payload>,
     language: Language,
     texts: Texts,
-    banner: TextureHandle,
-    game: Option<SelectedGame>,
-    /// The last folder the player picked did not contain the game.
-    invalid_choice: bool,
-    output: Option<PathBuf>,
+    games: Vec<GameSetup>,
+    /// Index of the game shown in the window.
+    active: usize,
     screen: Screen,
     update: UpdateNotice,
 }
 
 impl InstallerApp {
-    pub fn new(context: &egui::Context, payload: Arc<Payload>) -> Self {
+    pub fn new(context: &egui::Context, payloads: [Arc<Payload>; 2]) -> Self {
         theme::apply(context);
         window_edge::remove();
-        let banner = from_png_bytes(BANNER).expect("embedded banner is valid");
-        let size = [banner.width as usize, banner.height as usize];
-        let banner = context.load_texture(
-            "banner",
-            ColorImage::from_rgba_unmultiplied(size, &banner.rgba),
-            TextureOptions::LINEAR,
-        );
+        let games: Vec<GameSetup> = payloads
+            .into_iter()
+            .map(|payload| GameSetup::new(context, payload))
+            .collect();
+        let shown = |setup: &GameSetup| match preview::game() {
+            Some(game) => setup.game() == game,
+            None => setup.installed.is_some(),
+        };
         let language = preview::language()
             .or(Settings::load().language)
             .unwrap_or_else(Language::detect);
         Self {
-            game: game_locator::find_game().map(|folder| SelectedGame::inspect(folder, &payload)),
-            output: preview::mod_folder().or_else(game_locator::mod_folder),
-            payload,
+            active: games.iter().position(shown).unwrap_or_default(),
+            games,
             language,
             texts: Texts::load(language),
-            banner,
-            invalid_choice: false,
             screen: Screen::Setup,
             update: UpdateNotice::start(context),
         }
+    }
+
+    fn active(&self) -> &GameSetup {
+        &self.games[self.active]
+    }
+
+    fn active_mut(&mut self) -> &mut GameSetup {
+        &mut self.games[self.active]
     }
 
     fn set_language(&mut self, language: Language) {
@@ -93,44 +91,41 @@ impl InstallerApp {
     }
 
     fn choose_game(&mut self) {
-        let Some(folder) = rfd::FileDialog::new().pick_folder() else {
-            return;
-        };
-        self.invalid_choice = !game_locator::is_game_folder(&folder);
-        if !self.invalid_choice {
-            self.game = Some(SelectedGame::inspect(folder, &self.payload));
+        if let Some(folder) = rfd::FileDialog::new().pick_folder() {
+            self.active_mut().choose_folder(folder);
         }
     }
 
     fn choose_output(&mut self) {
         if let Some(folder) = rfd::FileDialog::new().pick_folder() {
-            self.output = Some(folder);
+            self.active_mut().output = Some(folder);
         }
     }
 
     fn start(&mut self, context: &egui::Context) {
-        let (Some(game), Some(output)) = (&self.game, &self.output) else {
+        let setup = self.active();
+        let (Some(game), Some(output)) = (&setup.installed, &setup.output) else {
             return;
         };
         self.screen = Screen::Installing(Job::start(
             context.clone(),
-            self.payload.clone(),
+            setup.payload.clone(),
             game.folder.clone(),
             output.clone(),
         ));
     }
 
-    fn is_installed(&self) -> bool {
-        self.output
-            .as_ref()
-            .is_some_and(|folder| folder.join(PACKAGE_NAME).is_file())
-    }
-
     fn open_output(&self) {
-        if let Some(folder) = &self.output {
+        if let Some(folder) = &self.active().output {
             // Explorer missing or refusing to open is not worth an error screen.
             let _ = std::process::Command::new("explorer").arg(folder).spawn();
         }
+    }
+
+    /// A text that differs between the games, such as the name of the main mod.
+    fn game_text(&self, kind: &str) -> &str {
+        let key = format!("{kind}.{}", self.active().game().id());
+        self.texts.get_or_empty(&key)
     }
 
     fn error_text(&self, error: &InstallError) -> String {
@@ -146,7 +141,9 @@ impl InstallerApp {
             }
             InstallError::Cancelled => texts.get("error.cancelled").to_owned(),
             InstallError::Output(error) => match error.kind() {
-                io::ErrorKind::StorageFull => texts.get("error.disk_full").to_owned(),
+                io::ErrorKind::StorageFull => {
+                    texts.format("error.disk_full", &[("size", self.game_text("size"))])
+                }
                 _ if is_in_use(error) => texts.get("error.in_use").to_owned(),
                 _ => texts.format("error.output", &[("reason", &error.to_string())]),
             },
@@ -173,9 +170,10 @@ impl InstallerApp {
     fn header(&mut self, ui: &mut Ui) {
         self.language_switch(ui);
         ui.vertical_centered(|ui| {
-            let size = self.banner.resolution_vec2();
+            let banner = &self.active().banner;
+            let size = banner.resolution_vec2();
             let scale = (ui.available_width() / size.x).min(1.0);
-            ui.add(egui::Image::new((self.banner.id(), size * scale)).corner_radius(theme::RADIUS));
+            ui.add(egui::Image::new((banner.id(), size * scale)).corner_radius(theme::RADIUS));
             ui.add_space(theme::SPACE_SMALL);
             ui.heading(self.texts.get("app.title"));
             ui.label(RichText::new(self.texts.get("app.subtitle")).color(theme::TEXT_MUTED));

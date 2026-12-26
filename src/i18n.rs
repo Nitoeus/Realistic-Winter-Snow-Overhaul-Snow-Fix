@@ -57,6 +57,11 @@ impl Texts {
         self.entries.get(key).map_or(key, String::as_str)
     }
 
+    /// For keys built at run time, which cannot be handed back as a fallback.
+    pub fn get_or_empty(&self, key: &str) -> &str {
+        self.entries.get(key).map_or("", String::as_str)
+    }
+
     pub fn format(&self, key: &str, values: &[(&str, &str)]) -> String {
         values
             .iter()

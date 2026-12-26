@@ -1,10 +1,12 @@
 //! Sample values for the pictures of the documentation; only in debug builds.
 //!
 //! `SNOW_FIX_PREVIEW` turns them on: `en`, `tr`, or with an update to show, `en 1.2.0`.
+//! `SNOW_FIX_PREVIEW_GAME` picks the game that is shown first: `ets2` or `ats`.
 //! `SNOW_FIX_PREVIEW_MODS` names an existing mod folder to use instead of the sample.
 
 use std::path::PathBuf;
 
+use snow_fix_installer::game::Game;
 use snow_fix_installer::services::update::Version;
 
 use crate::i18n::Language;
@@ -29,13 +31,19 @@ pub fn language() -> Option<Language> {
     })
 }
 
+pub fn game() -> Option<Game> {
+    value()?;
+    let id = std::env::var("SNOW_FIX_PREVIEW_GAME").ok()?;
+    Game::ALL.into_iter().find(|game| game.id() == id)
+}
+
 /// Keeps the name of this computer's user out of the pictures.
-pub fn mod_folder() -> Option<PathBuf> {
+pub fn mod_folder(game: Game) -> Option<PathBuf> {
     value()?;
     let folder = std::env::var_os("SNOW_FIX_PREVIEW_MODS").map(PathBuf::from);
-    Some(
-        folder.unwrap_or_else(|| {
-            PathBuf::from(r"C:\Users\Player\Documents\Euro Truck Simulator 2\mod")
-        }),
-    )
+    Some(folder.unwrap_or_else(|| {
+        PathBuf::from(r"C:\Users\Player\Documents")
+            .join(game.name())
+            .join("mod")
+    }))
 }

@@ -11,7 +11,7 @@ use windows_sys::Win32::Storage::FileSystem::{
     GetFileVersionInfoSizeW, GetFileVersionInfoW, VS_FIXEDFILEINFO, VerQueryValueW,
 };
 
-pub const GAME_EXECUTABLE: &str = "bin/win_x64/eurotrucks2.exe";
+use crate::game::Game;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GameVersion {
@@ -31,9 +31,9 @@ impl fmt::Display for GameVersion {
     }
 }
 
-pub fn read(game: &Path) -> io::Result<GameVersion> {
-    let executable: Vec<u16> = game
-        .join(GAME_EXECUTABLE)
+pub fn read(game: Game, folder: &Path) -> io::Result<GameVersion> {
+    let executable: Vec<u16> = folder
+        .join(game.executable())
         .as_os_str()
         .encode_wide()
         .chain(Some(0))

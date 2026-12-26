@@ -23,7 +23,7 @@ impl InstallerApp {
         match removal {
             Removal::Confirm => {
                 card(ui, texts.get("remove.confirm"), |ui| {
-                    if let Some(folder) = &self.output {
+                    if let Some(folder) = &self.active().output {
                         text(ui, &folder.display().to_string(), theme::TEXT_MUTED);
                     }
                     text(ui, texts.get("remove.scope"), theme::TEXT);
@@ -57,7 +57,7 @@ impl InstallerApp {
     }
 
     fn remove(&mut self) {
-        let Some(folder) = &self.output else {
+        let Some(folder) = &self.active().output else {
             return;
         };
         let removal = match uninstaller::uninstall(folder) {
