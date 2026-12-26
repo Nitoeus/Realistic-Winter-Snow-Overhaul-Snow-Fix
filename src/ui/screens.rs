@@ -1,9 +1,12 @@
-//! The four screens: setup, installing, done and failed.
+//! The installation screens: setup, installing, done and failed.
 
 use eframe::egui::{ProgressBar, Ui};
 use snow_fix_installer::services::installer::InstallReport;
 
-use super::widgets::{card, card_with_action, chip, primary_button, text, wide_button};
+use super::removal::Removal;
+use super::widgets::{
+    card, card_with_action, chip, primary_button, secondary_button, text, wide_button,
+};
 use super::{InstallerApp, Screen, theme};
 
 impl InstallerApp {
@@ -36,10 +39,9 @@ impl InstallerApp {
                 card(ui, self.texts.get("error.title"), |ui| {
                     text(ui, &message, theme::DANGER)
                 });
-                if wide_button(ui, self.texts.get("action.back")).clicked() {
-                    self.screen = Screen::Setup;
-                }
+                self.back_button(ui);
             }
+            Screen::Removal(_) => self.removal_screen(ui),
         }
     }
 
@@ -51,14 +53,23 @@ impl InstallerApp {
         self.version_line(ui);
     }
 
-    /// The install button, kept visible below the scrolling setup screen.
-    pub(super) fn install_action(&mut self, ui: &mut Ui) {
+    /// The main buttons, kept visible below the scrolling setup screen.
+    pub(super) fn setup_actions(&mut self, ui: &mut Ui) {
+        if !self.is_installed() {
+            self.install_button(ui, "action.install");
+            return;
+        }
+        ui.columns_const(|[left, right]| {
+            // Removing must stay possible when the game version is not supported.
+            if secondary_button(left, self.texts.get("action.remove")).clicked() {
+                self.screen = Screen::Removal(Removal::Confirm);
+            }
+            self.install_button(right, "action.reinstall");
+        });
+    }
+
+    fn install_button(&mut self, ui: &mut Ui, label: &str) {
         let ready = self.output.is_some() && self.game.as_ref().is_some_and(|game| game.supported);
-        let label = if self.is_installed() {
-            "action.reinstall"
-        } else {
-            "action.install"
-        };
         if primary_button(ui, self.texts.get(label), ready).clicked() {
             self.start(&ui.ctx().clone());
         }
@@ -169,6 +180,10 @@ impl InstallerApp {
         if primary_button(ui, self.texts.get("action.open_folder"), true).clicked() {
             self.open_output();
         }
+        self.back_button(ui);
+    }
+
+    pub(super) fn back_button(&mut self, ui: &mut Ui) {
         if wide_button(ui, self.texts.get("action.back")).clicked() {
             self.screen = Screen::Setup;
         }

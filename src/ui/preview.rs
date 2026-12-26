@@ -1,6 +1,7 @@
 //! Sample values for the pictures of the documentation; only in debug builds.
 //!
-//! `SNOW_FIX_PREVIEW` turns them on: `en`, `tr`, or with an update to show, `en 1.1.0`.
+//! `SNOW_FIX_PREVIEW` turns them on: `en`, `tr`, or with an update to show, `en 1.2.0`.
+//! `SNOW_FIX_PREVIEW_MODS` names an existing mod folder to use instead of the sample.
 
 use std::path::PathBuf;
 
@@ -30,5 +31,11 @@ pub fn language() -> Option<Language> {
 
 /// Keeps the name of this computer's user out of the pictures.
 pub fn mod_folder() -> Option<PathBuf> {
-    value().map(|_| PathBuf::from(r"C:\Users\Player\Documents\Euro Truck Simulator 2\mod"))
+    value()?;
+    let folder = std::env::var_os("SNOW_FIX_PREVIEW_MODS").map(PathBuf::from);
+    Some(
+        folder.unwrap_or_else(|| {
+            PathBuf::from(r"C:\Users\Player\Documents\Euro Truck Simulator 2\mod")
+        }),
+    )
 }

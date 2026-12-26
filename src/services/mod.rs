@@ -3,5 +3,6 @@
 pub mod game_locator;
 pub mod game_version;
 pub mod installer;
+pub mod uninstaller;
 pub mod update;
 mod web;

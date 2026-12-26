@@ -1,5 +1,17 @@
 # Changelog · Sürüm geçmişi
 
+## Realistic Winter & Snow Overhaul Snow Fix 1.1.0
+
+### English
+
+- **Remove mod:** removes Snow Fix with one button, after asking you. The main mod, other mods and game files are not touched
+
+### Türkçe
+
+- **Modu kaldır:** Snow Fix'i onayınızı aldıktan sonra tek düğmeyle kaldırır. Ana moda, diğer modlara ve oyun dosyalarına dokunmaz
+
+`SHA256SUMS.txt`: checksums / doğrulama değerleri
+
 ## Realistic Winter & Snow Overhaul Snow Fix 1.0.0
 
 ### English

@@ -45,7 +45,7 @@ Get-FileHash .\Realistic-Winter-Snow-Overhaul-Snow-Fix-*.exe
 
 Yeni bir harita DLC'si alırsanız programı tekrar çalıştırın.
 
-**Kaldırmak için** `Belgeler\Euro Truck Simulator 2\mod` klasöründeki `Realistic Winter & Snow Overhaul Snow Fix.scs` dosyasını silin.
+**Kaldırmak için** oyunu kapatın, programı açın ve **Modu kaldır** düğmesine basın. İsterseniz `Belgeler\Euro Truck Simulator 2\mod` klasöründeki `Realistic Winter & Snow Overhaul Snow Fix.scs` dosyasını kendiniz de silebilirsiniz.
 
 ## Güncelleme
 
@@ -55,7 +55,7 @@ Snow Fix açılışta GitHub'da yeni sürüm olup olmadığına bakar ve yalnız
 
 ## Güvenlik ve gizlilik
 
-- Oyun dosyalarınız yalnızca okunur, değiştirilmez. Program mod klasörüne tek bir mod dosyası yazar.
+- Oyun dosyalarınız yalnızca okunur, değiştirilmez. Program mod klasörüne tek bir mod dosyası yazar, modu kaldırırken de yalnızca o dosyayı siler.
 - Yönetici izni, hesap ve izleme yoktur. İnternete yalnızca GitHub'da güncelleme aramak için bağlanır.
 - Dil seçiminiz `%APPDATA%\Realistic Winter & Snow Overhaul Snow Fix` klasöründedir.
 

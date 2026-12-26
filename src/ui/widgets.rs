@@ -89,6 +89,15 @@ pub fn accent_button(ui: &mut Ui, label: &str) -> Response {
 }
 
 pub fn wide_button(ui: &mut Ui, label: &str) -> Response {
-    let button = Button::new(label).min_size(vec2(ui.available_width(), theme::BUTTON_HEIGHT));
+    full_width_button(ui, label, theme::BUTTON_HEIGHT)
+}
+
+/// As tall as the primary button, to stand next to it.
+pub fn secondary_button(ui: &mut Ui, label: &str) -> Response {
+    full_width_button(ui, label, theme::PRIMARY_BUTTON_HEIGHT)
+}
+
+fn full_width_button(ui: &mut Ui, label: &str, height: f32) -> Response {
+    let button = Button::new(label).min_size(vec2(ui.available_width(), height));
     ui.vertical_centered(|ui| ui.add(button)).inner
 }

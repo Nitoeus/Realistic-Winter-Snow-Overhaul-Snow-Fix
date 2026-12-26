@@ -45,7 +45,7 @@ Get-FileHash .\Realistic-Winter-Snow-Overhaul-Snow-Fix-*.exe
 
 Run the program again after buying a new map DLC.
 
-**To remove it**, delete `Realistic Winter & Snow Overhaul Snow Fix.scs` from `Documents\Euro Truck Simulator 2\mod`.
+**To remove it**, close the game, open the program and press **Remove mod**. You can also delete `Realistic Winter & Snow Overhaul Snow Fix.scs` from `Documents\Euro Truck Simulator 2\mod` yourself.
 
 ## Updates
 
@@ -55,7 +55,7 @@ When it opens, Snow Fix looks for a newer version on GitHub and only tells you a
 
 ## Security and privacy
 
-- Your game files are only read, never changed. The program writes one mod file to the mod folder.
+- Your game files are only read, never changed. The program writes one mod file to the mod folder and deletes only that file when you remove the mod.
 - No administrator rights, no account, no tracking. The only connection to the internet is the update check on GitHub.
 - Your language choice is kept in `%APPDATA%\Realistic Winter & Snow Overhaul Snow Fix`.
 

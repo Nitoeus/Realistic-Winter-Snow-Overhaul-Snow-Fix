@@ -3,6 +3,7 @@
 mod game;
 mod job;
 mod preview;
+mod removal;
 mod screens;
 pub mod theme;
 mod update;
@@ -24,6 +25,7 @@ use snow_fix_installer::services::installer::{InstallError, InstallReport, PACKA
 
 use self::game::SelectedGame;
 use self::job::Job;
+use self::removal::Removal;
 use self::update::UpdateNotice;
 use crate::i18n::{Language, Texts};
 use crate::settings::Settings;
@@ -37,6 +39,7 @@ enum Screen {
     Installing(Job),
     Done(InstallReport),
     Failed(InstallError),
+    Removal(Removal),
 }
 
 pub struct InstallerApp {
@@ -144,10 +147,7 @@ impl InstallerApp {
             InstallError::Cancelled => texts.get("error.cancelled").to_owned(),
             InstallError::Output(error) => match error.kind() {
                 io::ErrorKind::StorageFull => texts.get("error.disk_full").to_owned(),
-                io::ErrorKind::PermissionDenied => texts.get("error.in_use").to_owned(),
-                _ if error.raw_os_error() == Some(SHARING_VIOLATION) => {
-                    texts.get("error.in_use").to_owned()
-                }
+                _ if is_in_use(error) => texts.get("error.in_use").to_owned(),
                 _ => texts.format("error.output", &[("reason", &error.to_string())]),
             },
         }
@@ -201,7 +201,7 @@ impl eframe::App for InstallerApp {
                 .frame(panel)
                 .show_separator_line(false)
                 .default_size(theme::PRIMARY_BUTTON_HEIGHT + 32.0)
-                .show(ui, |ui| centered(ui, |ui| self.install_action(ui)));
+                .show(ui, |ui| centered(ui, |ui| self.setup_actions(ui)));
         }
         CentralPanel::default().frame(panel).show(ui, |ui| {
             ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
@@ -212,6 +212,12 @@ impl eframe::App for InstallerApp {
             });
         });
     }
+}
+
+/// Whether another program, usually the game, keeps the mod file open.
+fn is_in_use(error: &io::Error) -> bool {
+    error.kind() == io::ErrorKind::PermissionDenied
+        || error.raw_os_error() == Some(SHARING_VIOLATION)
 }
 
 /// Keeps content readable on wide windows by limiting its width.
